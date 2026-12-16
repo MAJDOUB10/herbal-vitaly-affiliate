@@ -1,4 +1,5 @@
 import {paidPlatform,type Order,type Spend,type Platform} from './cpa-delivered';
+import {getShopifyCpaToken} from './cpa-shopify-auth';
 function required(k:string){const v=process.env[k]; if(!v) throw new Error('NOT_CONFIGURED'); return v;}
 async function get(url:string,init:RequestInit={}):Promise<any>{
  for(let i=0;i<3;i++){
@@ -53,7 +54,7 @@ const shopQuery=`query($after:String,$filter:String!){orders(first:10,after:$aft
 type Bosta={orderName:string;bostaTrackingNumber:string|null;bostaState:number|null;delivered:boolean;cancelled:boolean;refunded:boolean};
 export async function shopOrders(start:string,end:string,bosta:Bosta[]):Promise<Order[]>{
  const host=required('SHOPIFY_SHOP_DOMAIN').replace(/^https:\/\//,'');if(!/^[a-z0-9-]+\.myshopify\.com$/i.test(host))throw new Error('INVALID_CONFIG');
- const token=required('HV_CPA_SHOPIFY_TOKEN');const ver=required('HV_CPA_SHOPIFY_VERSION');if(!/^\d{4}-\d{2}$/.test(ver))throw new Error('INVALID_CONFIG');
+ const token=await getShopifyCpaToken(host,process.env);const ver=required('HV_CPA_SHOPIFY_VERSION');if(!/^\d{4}-\d{2}$/.test(ver))throw new Error('INVALID_CONFIG');
  const lower=new Date(Date.parse(start)-86400000).toISOString().slice(0,10);const upper=new Date(Date.parse(end)+86400000).toISOString().slice(0,10);
  const result:Order[]=[];const byName=new Map(bosta.map(b=>[b.orderName,b]));let after:string|null=null;
  for(let i=0;i<250;i++){

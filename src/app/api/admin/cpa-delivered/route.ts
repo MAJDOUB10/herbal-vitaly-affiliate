@@ -13,7 +13,7 @@ export async function GET(req:NextRequest){
  const bosta=await prisma.hvCodOrder.findMany({where:{currency:'EGP',bostaTrackingNumber:{not:null}},take:10001,select:{orderName:true,bostaTrackingNumber:true,bostaState:true,delivered:true,cancelled:true,refunded:true}});
  const bostaComplete=bosta.length<=10000;
  const sources:Record<string,string>={};const coverage={meta:false,google:false,tiktok:false};let orders:Order[]=[];const costs:Spend[]=[];
- await Promise.all([...(platforms.map(async(p:Platform)=>{try{costs.push(...await ads(p,start,end));coverage[p]=true;sources[p]='OK';}catch(e){sources[p]=e instanceof Error&&e.message==='NOT_CONFIGURED'?'NOT_CONFIGURED':'ERROR';}})),(async()=>{try{orders=await shopOrders(start,end,bostaComplete?bosta:[]);sources.shopify='OK';}catch(e){sources.shopify=e instanceof Error&&e.message==='NOT_CONFIGURED'?'NOT_CONFIGURED':'ERROR';}})()]);
+ await Promise.all([...(platforms.map(async(p:Platform)=>{try{costs.push(...await ads(p,start,end));coverage[p]=true;sources[p]='OK';}catch(e){sources[p]=e instanceof Error&&e.message==='NOT_CONFIGURED'?'NOT_CONFIGURED':'ERROR';}})),(async()=>{try{orders=await shopOrders(start,end,bostaComplete?bosta:[]);sources.shopify='OK';}catch(e){sources.shopify=e instanceof Error&&['NOT_CONFIGURED','SHOPIFY_APP_GRANT_NOT_AUTHORIZED','SHOPIFY_APP_SCOPE_MISSING','SHOPIFY_SCHEMA_OR_SCOPE'].includes(e.message)?e.message:'ERROR';}})()]);
  const validated=process.env.HV_CPA_COVERAGE_VALIDATED==='1'&&bostaComplete;
  return NextResponse.json({start,end,dataAsOf:new Date().toISOString(),currency:'EGP',sources,bostaTracked:bosta.length,bostaComplete,...summarize(orders,costs,coverage,sources.shopify==='OK',validated)},{headers:{'Cache-Control':'no-store'}});
 }
