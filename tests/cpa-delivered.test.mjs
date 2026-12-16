@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {summarize,paidPlatform} from '../src/lib/cpa-delivered.ts';
+const all={meta:true,google:true,tiktok:true}, o={id:'1',product:'p',platform:'meta',delivered:true,excluded:false,evidence:true},s={platform:'meta',account:'1',campaign:'1',product:'p',piasters:12000};
+test('unique delivered and piasters',()=>assert.equal(summarize([o,o],[s],all,true,true).rows[0].cpaEGP,120));
+test('missing source blocks global',()=>assert.equal(summarize([o],[s],{...all,google:false},true,true).rows[0].cpaEGP,null));
+test('unvalidated blocks all CPA',()=>assert.ok(summarize([o],[s],all,true,false).rows.every(r=>r.cpaEGP===null)));
+test('cancelled excluded',()=>assert.equal(summarize([{...o,excluded:true}],[s],all,true,true).rows[0].delivered,0));
+test('organic not paid',()=>assert.equal(paidPlatform('facebook','organic'),'unknown'));
+test('unknown campaign blocks product CPA',()=>assert.equal(summarize([o],[{...s,product:null}],all,true,true).rows.find(r=>r.product==='p'&&r.platform==='meta').cpaEGP,null));
