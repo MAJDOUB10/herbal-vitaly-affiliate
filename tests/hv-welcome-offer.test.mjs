@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { OFFER_MS,TARGETS,MARKET_ID,issueSession,verifySession,discountCode,discountInput,discountCents,isProduct } from '../src/lib/hv-welcome-offer.ts';
+const secret='unit-test-secret-not-for-production-123456';
+const now=Date.UTC(2026,11,18,9,0,0);
+test('shared 14:59 deadline, no reset after ten minutes',()=>{
+  const {token,session}=issueSession(secret,now);
+  assert.equal(session.expiresAt-now,899000);
+  const restored=verifySession(secret,token,now+600000);
+  assert.equal(restored.expiresAt-(now+600000),299000);
+  assert.equal(verifySession(secret,token,now+899000),null);
+  assert.equal(verifySession(secret,token,now+900000),null);
+});
+test('tampered token and wrong key denied',()=>{
+  const {token}=issueSession(secret,now);
+  assert.equal(verifySession(secret,token+'A',now),null);
+  assert.equal(verifySession('other-secret',token,now),null);
+});
+test('only the two single-box variants and exact fixed discounts',()=>{
+  assert.equal(isProduct('ushabti'),true);
+  assert.equal(isProduct('tiynefret'),true);
+  assert.equal(isProduct('pack-three'),false);
+  assert.equal(isProduct('__proto__'),false);
+  const {session}=issueSession(secret,now);
+  const u=discountInput(secret,session,'ushabti',85000,now);
+  const t=discountInput(secret,session,'tiynefret',75000,now);
+  assert.equal(u.code,t.code);
+  assert.equal(discountCode(secret,session),u.code);
+  assert.equal(u.customerGets.value.discountAmount.amount,'212.50');
+  assert.equal(t.customerGets.value.discountAmount.amount,'187.50');
+  assert.equal(u.customerGets.value.discountAmount.appliesOnEachItem,false);
+  assert.equal(u.customerGets.items.products.productVariantsToAdd[0],'gid://shopify/ProductVariant/'+TARGETS.ushabti.variantId);
+  assert.equal(t.customerGets.items.products.productVariantsToAdd[0],'gid://shopify/ProductVariant/'+TARGETS.tiynefret.variantId);
+  assert.deepEqual(u.context.markets.add,[MARKET_ID]);
+  assert.equal(u.usageLimit,1);
+  assert.equal(u.appliesOncePerCustomer,true);
+  assert.deepEqual(u.combinesWith,{orderDiscounts:false,productDiscounts:false,shippingDiscounts:false});
+  assert.throws(()=>discountInput(secret,session,'ushabti',85000,now+OFFER_MS));
+  assert.throws(()=>discountCents('ushabti',120000));
+});
