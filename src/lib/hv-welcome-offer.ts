@@ -58,8 +58,6 @@ export function discountInput(secret: string, session: Session, product: Product
     context: { markets: { add: [MARKET_ID] } },
     combinesWith: { orderDiscounts: false, productDiscounts: false, shippingDiscounts: false },
     customerGets: {
-      appliesOnOneTimePurchase: true,
-      appliesOnSubscription: false,
       items: { products: { productVariantsToAdd: ['gid://shopify/ProductVariant/' + TARGETS[product].variantId] } },
       // Fixed value once per order, not 25% of every unit in a multipack.
       value: { discountAmount: { amount: (cents / 100).toFixed(2), appliesOnEachItem: false } },
