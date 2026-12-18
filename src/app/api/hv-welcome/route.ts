@@ -11,7 +11,8 @@ const HEADERS = { 'Access-Control-Allow-Origin': ORIGIN, 'Access-Control-Allow-M
 const response = (data: unknown, status = 200) => NextResponse.json(data, { status, headers: HEADERS });
 const allowedOrigin = (req: NextRequest) => req.headers.get('origin') === ORIGIN;
 const staging = () => process.env.VERCEL_ENV === 'preview';
-const live = () => process.env.VERCEL_ENV === 'production' && process.env.HV_WELCOME_ENABLE === 'true' && process.env.HV_ENABLE_SHOPIFY_DISCOUNT_WRITES === 'true';
+// Do not issue a real coupon unless the Shopify checkout quantity guard has passed acceptance tests.
+const live = () => process.env.VERCEL_ENV === 'production' && process.env.HV_WELCOME_ENABLE === 'true' && process.env.HV_ENABLE_SHOPIFY_DISCOUNT_WRITES === 'true' && process.env.HV_WELCOME_SINGLE_BOX_GUARD_VERIFIED === 'true';
 
 function getSecret(): string | null {
   // No reuse of the project's private affiliate-auth signing secret.
