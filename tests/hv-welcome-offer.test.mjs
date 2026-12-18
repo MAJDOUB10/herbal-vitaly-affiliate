@@ -32,6 +32,8 @@ test('only the two single-box variants and exact fixed discounts',()=>{
   assert.equal(u.customerGets.items.products.productVariantsToAdd[0],'gid://shopify/ProductVariant/'+TARGETS.ushabti.variantId);
   assert.equal(t.customerGets.items.products.productVariantsToAdd[0],'gid://shopify/ProductVariant/'+TARGETS.tiynefret.variantId);
   assert.deepEqual(u.context.markets.add,[MARKET_ID]);
+  assert.equal(Object.hasOwn(u.customerGets,'appliesOnOneTimePurchase'),false);
+  assert.equal(Object.hasOwn(u.customerGets,'appliesOnSubscription'),false);
   assert.equal(u.usageLimit,1);
   assert.equal(u.appliesOncePerCustomer,true);
   assert.deepEqual(u.combinesWith,{orderDiscounts:false,productDiscounts:false,shippingDiscounts:false});
